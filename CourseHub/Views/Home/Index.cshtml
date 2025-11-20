@@ -1,8 +1,64 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model CourseHub.ViewModels.HomeIndexViewModel
+
+@{
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<h1 class="text-3xl font-bold mb-4">Welcome to SkillShare Mini!</h1>
+<p class="mb-6">Learn from instructors or share your skills by creating courses.</p>
+
+@if (!User.Identity?.IsAuthenticated ?? false)
+
+{
+    <div class="mb-6">
+        <a class="btn btn-primary mr-2" asp-area="Identity" asp-page="/Account/Register">Register</a>
+        <a class="btn btn-secondary" asp-area="Identity" asp-page="/Account/Login">Login</a>
+    </div>
+}
+
+<h2 class="text-2xl font-semibold mb-4">Featured Courses</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    @foreach (var course in Model.FeaturedCourses)
+    {
+        <div class="border rounded p-4 shadow-sm">
+            <h3 class="text-xl font-bold">@course.Title</h3>
+            <p class="text-gray-700">@course.Description</p>
+            <p class="mt-2 text-sm text-gray-500">Instructor: @course.Instructor?.DisplayName</p>
+
+            @if (!User.Identity?.IsAuthenticated ?? false)
+            {
+                <form method="post" asp-controller="Courses" asp-action="Enroll">
+                    <input type="hidden" name="courseId" value="@course.Id" />
+                    <button type="submit" class="btn btn-success mt-2">Enroll</button>
+                </form>
+            }
+        </div>
+    }
 </div>
+
+<h2 class="text-2xl font-semibold mt-8 mb-4">Latest Courses</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    @foreach (var course in Model.LatestCourses)
+    {
+        <div class="border rounded p-4 shadow-sm">
+            <h3 class="text-xl font-bold">@course.Title</h3>
+            <p class="text-gray-700">@course.Description</p>
+        </div>
+    }
+</div>
+
+@if (User.Identity.IsAuthenticated && Model.EnrolledCourses.Any())
+{
+    <h2 class="text-2xl font-semibold mt-8 mb-4">Your Enrolled Courses</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        @foreach (var course in Model.EnrolledCourses)
+        {
+            <div class="border rounded p-4 shadow-sm">
+                <h3 class="text-xl font-bold">@course.Title</h3>
+                <p class="text-gray-700">@course.Description</p>
+            </div>
+        }
+    </div>
+}
+
+<p class="mt-6 text-gray-500">Total Students Enrolled: @Model.TotalStudents</p>

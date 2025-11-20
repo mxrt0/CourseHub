@@ -8,6 +8,6 @@ public class ApplicationUser : IdentityUser
     [Required]
     public string DisplayName { get; set; } = null!;
 
-    public ICollection<Course> CoursesTaught { get; set; }
-    public ICollection<Enrollment> Enrollments { get; set; }
+    public ICollection<Course> CoursesTaught { get; set; } = new HashSet<Course>();
+    public ICollection<Enrollment> Enrollments { get; set; } = new HashSet<Enrollment>();
 }

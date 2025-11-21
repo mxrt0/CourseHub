@@ -4,36 +4,54 @@
     ViewData["Title"] = "Home";
 }
 
-<h1 class="text-3xl font-bold mb-4">Welcome to SkillShare Mini!</h1>
-<p class="mb-6">Learn from instructors or share your skills by creating courses.</p>
-
-@if (!User.Identity?.IsAuthenticated ?? false)
-
+@if (TempData["Success"] is not null)
 {
-    <div class="mb-6">
-        <a class="btn btn-primary mr-2" asp-area="Identity" asp-page="/Account/Register">Register</a>
-        <a class="btn btn-secondary" asp-area="Identity" asp-page="/Account/Login">Login</a>
-    </div>
+    <div class="alert alert-success text-center">@TempData["Success"]</div>
 }
 
-<h2 class="text-2xl font-semibold mb-4">Featured Courses</h2>
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-    @foreach (var course in Model.FeaturedCourses)
-    {
-        <div class="border rounded p-4 shadow-sm">
-            <h3 class="text-xl font-bold">@course.Title</h3>
-            <p class="text-gray-700">@course.Description</p>
-            <p class="mt-2 text-sm text-gray-500">Instructor: @course.Instructor?.DisplayName</p>
+<div class="page-title text-center py-4">
+    <h1 class="display-4 fw-bold">Welcome to CourseHub</h1>
+    <p class="lead">Teach. Learn. Grow.</p>
+</div>
 
-            @if (!User.Identity?.IsAuthenticated ?? false)
-            {
-                <form method="post" asp-controller="Courses" asp-action="Enroll">
-                    <input type="hidden" name="courseId" value="@course.Id" />
-                    <button type="submit" class="btn btn-success mt-2">Enroll</button>
-                </form>
-            }
-        </div>
-    }
+<div class="hero-section d-flex align-items-center justify-content-center text-white w-100 p-0 container-fluid">
+    <div class="hero-content text-center px-3">
+        <h2 class="display-3 fw-bold mb-3">Unlock New Skills</h2>
+        <p class="lead mb-4">Join other learners and instructors sharing knowledge.</p>
+
+        @if (!User.Identity!.IsAuthenticated)
+        {
+            <a class="btn btn-success btn-lg me-2" asp-area="Identity" asp-page="/Account/Register">Get Started</a>
+            <a class="btn btn-outline-light btn-lg" asp-area="Identity" asp-page="/Account/Login">Login</a>
+        }
+        else
+        {
+            <a class="btn btn-primary btn-lg" asp-controller="Courses" asp-action="Index">Browse Courses</a>
+        }
+    </div>
+</div>
+
+<div class="container my-5">
+    <h2 class="mb-4">Featured Courses</h2>
+    <div class="row">
+        @foreach (var course in Model.FeaturedCourses)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="course-card p-3 shadow-sm rounded">
+                    <h3>@course.Title</h3>
+                    <p>@course.Description</p>
+                    <p class="text-muted">Instructor: @course.Instructor?.DisplayName</p>
+                    @if (User.Identity?.IsAuthenticated ?? false)
+                    {
+                        <form method="post" asp-controller="Courses" asp-action="Enroll">
+                            <input type="hidden" name="courseId" value="@course.Id" />
+                            <button type="submit" class="btn btn-success">Enroll</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        }
+    </div>
 </div>
 
 <h2 class="text-2xl font-semibold mt-8 mb-4">Latest Courses</h2>
@@ -47,7 +65,7 @@
     }
 </div>
 
-@if (User.Identity.IsAuthenticated && Model.EnrolledCourses.Any())
+@if (User.Identity?.IsAuthenticated ?? false && Model.EnrolledCourses.Any())
 {
     <h2 class="text-2xl font-semibold mt-8 mb-4">Your Enrolled Courses</h2>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -61,4 +79,4 @@
     </div>
 }
 
-<p class="mt-6 text-gray-500">Total Students Enrolled: @Model.TotalStudents</p>
+<p class="mt-6 text-gray-500 text-center">Total Students Enrolled: @Model.TotalStudents</p>

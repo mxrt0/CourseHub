@@ -1,4 +1,4 @@
-html {
+﻿html {
   font-size: 14px;
 }
 
@@ -29,3 +29,168 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+
+/* General page spacing */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    padding-top: 70px;
+    background: linear-gradient(180deg, #f5faff, #80aca8);
+}
+
+.navbar {
+    background: linear-gradient(180deg, #e0e0e0, #f5faff);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+h1, h2, h3 {
+    font-weight: 600;
+    color: #333;
+}
+
+/* Card-like course containers */
+.course-card {
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 10px;
+    padding: 15px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    transition: transform 0.2s ease-in-out;
+}
+
+    .course-card:hover {
+        transform: translateY(-3px);
+    }
+
+/* Buttons */
+.btn-primary {
+    border-radius: 8px;
+    padding: 8px 15px;
+    font-weight: 500;
+}
+
+.btn-secondary {
+    border-radius: 8px;
+}
+
+.btn-success {
+    border-radius: 8px;
+}
+
+/* Grid spacing */
+.grid-custom {
+    display: grid;
+    gap: 20px;
+}
+
+/* Login/Register container styling */
+.auth-container {
+    max-width: 500px;
+    margin: 40px auto;
+    padding: 25px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+}
+
+    /* Form fields */
+    .auth-container input.form-control {
+        border-radius: 6px;
+    }
+
+.navbar-brand {
+    font-size: 1.4rem;
+}
+
+.nav-link:hover {
+    text-decoration: underline;
+}
+
+.navbar .btn-warning {
+    font-size: 0.9rem;
+}
+
+h2.mb-4 {
+    text-align: center;
+}
+/* Hero section full-width and controlled height */
+.hero-section {
+    width: 100vw; /* full viewport width */
+    height: 60vh; /* 60% of viewport height */
+    min-height: 300px; /* prevents too small on mobile */
+    max-height: 700px; /* prevents too tall on large screens */
+    background-image: url('/img/hero-section-img.jpg');
+    background-size: cover; /* image fills area, crops as needed */
+    background-position: center;
+    background-repeat: no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-section h2 {
+    color: aliceblue;
+}
+.hero-section p {
+    font-style: italic;
+    font-weight: 400;
+}
+    /* Optional dark overlay for text contrast */
+    .hero-section::before {
+        content: "";
+        position: absolute;
+        inset: 0; /* top/right/bottom/left = 0 */
+        background: rgba(0, 0, 0, 0.4); /* semi-transparent overlay */
+        z-index: 1;
+    }
+
+    /* Hero text above overlay */
+    .hero-section .hero-content {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+    }
+
+/* Page title section */
+.page-title {
+    padding-top: 100px; /* ensures content is below fixed navbar */
+    padding-bottom: 40px; /* space before hero section */
+    background: transparent;
+    color: #333; /* dark text for readability */
+    text-align: center;
+    padding: 60px 20px;
+    
+}
+.container {
+    background: transparent;
+}
+
+    .page-title h1 {
+        font-size: 3rem; /* large, prominent title */
+        font-weight: 700;
+        margin-bottom: 15px;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+    }
+
+    .page-title p {
+        font-size: 1.25rem; /* subtitle slightly smaller */
+        font-weight: 500;
+        margin-bottom: 0;
+        color: #555; /* slightly muted */
+    }
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .page-title {
+        padding-top: 80px;
+        padding-bottom: 30px;
+    }
+
+        .page-title h1 {
+            font-size: 2rem;
+        }
+
+    .p
+
+

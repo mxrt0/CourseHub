@@ -1,4 +1,12 @@
-﻿<!DOCTYPE html>
+﻿@inject UserManager<ApplicationUser> UserManager
+
+@{
+    var user = await UserManager.GetUserAsync(User) ?? new ApplicationUser
+    {
+        DisplayName = "Unknown"
+    };
+}
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -49,12 +57,12 @@
                         {
                             <li class="nav-item">
                                 <span class="navbar-text me-3">
-                                    Hello, @User.Identity.Name!
+                                    Hello, @user.DisplayName!
                                 </span>
                             </li>
                             <li class="nav-item">
                                 <form method="post" asp-area="Identity" asp-page="/Account/Logout">
-                                    <button class="btn btn-warning btn-sm">Logout</button>
+                                    <button class="btn btn-info btn-sm">Log Out</button>
                                 </form>
                             </li>
                         }

@@ -20,16 +20,14 @@ namespace CourseHub.Controllers
         {
             var courses = await _courseService.GetAllCoursesAsync();
             List<Course>? enrolledCourses = null;
-            if (User.Identity!.IsAuthenticated)
+            if (User.Identity?.IsAuthenticated ?? false)
             {
                 string userId = _userService.GetUserIdByClaimsPrincipal(User)!;
                 enrolledCourses = await _courseService.GetCoursesByStudentAsync(userId);
             }
             var vm = new HomeIndexViewModel
             {
-                FeaturedCourses = courses,
                 LatestCourses = courses.OrderByDescending(c => c.CreatedAt).Take(5).ToList(),
-                TotalStudents = await _userService.GetUsersCountAsync(),
                 EnrolledCourses = enrolledCourses ?? new List<Course>()
             };
             return View(vm);

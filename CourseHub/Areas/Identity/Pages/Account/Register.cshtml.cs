@@ -107,7 +107,7 @@ namespace CourseHub.Areas.Identity.Pages.Account
             if (ModelState.IsValid)
             {
                 var user = CreateUser();
-                user.DisplayName = Input.Email.Substring(0, Input.Email.IndexOf('@') - 1);
+                user.DisplayName = Input.Email.Substring(0, Input.Email.IndexOf('@'));
                 await _userStore.SetUserNameAsync(user, Input.Email, CancellationToken.None);
                 await _emailStore.SetEmailAsync(user, Input.Email, CancellationToken.None);
                 var result = await _userManager.CreateAsync(user, Input.Password);

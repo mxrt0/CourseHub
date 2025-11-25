@@ -14,10 +14,10 @@ public class Course
 
     [Required]
     public string Description { get; set; } = null!;
-    [Required]
+
     [ForeignKey(nameof(Instructor))]
-    public string InstructorId { get; set; } = null!;
-    public ApplicationUser Instructor { get; set; } = null!;
+    public string? InstructorId { get; set; }
+    public ApplicationUser? Instructor { get; set; }
 
     public ICollection<Enrollment> Enrollments { get; set; } = new HashSet<Enrollment>();
 }

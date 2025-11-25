@@ -14,10 +14,10 @@
     <p class="lead">Teach. Learn. Grow.</p>
 </div>
 
-<div class="hero-section d-flex align-items-center justify-content-center text-white w-100 p-0 container-fluid">
+<div class="hero-section d-flex align-items-center justify-content-center text-white w-100 p-0 container-fluid mb-5">
     <div class="hero-content text-center px-3">
         <h2 class="display-3 fw-bold mb-3">Unlock New Skills</h2>
-        <p class="lead mb-4">Join other learners and instructors sharing knowledge.</p>
+        <p class="lead mb-4 shadow">Join other learners and instructors sharing knowledge.</p>
 
         @if (!User.Identity!.IsAuthenticated)
         {
@@ -31,43 +31,9 @@
     </div>
 </div>
 
-<div class="container my-5">
-    <h2 class="mb-4">Featured Courses</h2>
-    <div class="row">
-        @foreach (var course in Model.FeaturedCourses)
-        {
-            <div class="col-md-4 mb-4">
-                <div class="course-card p-3 shadow-sm rounded">
-                    <h3>@course.Title</h3>
-                    <p>@course.Description</p>
-                    <p class="text-muted">Instructor: @course.Instructor?.DisplayName</p>
-                    @if (User.Identity?.IsAuthenticated ?? false)
-                    {
-                        <form method="post" asp-controller="Courses" asp-action="Enroll">
-                            <input type="hidden" name="courseId" value="@course.Id" />
-                            <button type="submit" class="btn btn-success">Enroll</button>
-                        </form>
-                    }
-                </div>
-            </div>
-        }
-    </div>
-</div>
-
-<h2 class="text-2xl font-semibold mt-8 mb-4">Latest Courses</h2>
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-    @foreach (var course in Model.LatestCourses)
-    {
-        <div class="border rounded p-4 shadow-sm">
-            <h3 class="text-xl font-bold">@course.Title</h3>
-            <p class="text-gray-700">@course.Description</p>
-        </div>
-    }
-</div>
-
 @if (User.Identity?.IsAuthenticated ?? false && Model.EnrolledCourses.Any())
 {
-    <h2 class="text-2xl font-semibold mt-8 mb-4">Your Enrolled Courses</h2>
+    <h2 class="text-2xl font-semibold mt-8 mb-4">Continue Learning</h2>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         @foreach (var course in Model.EnrolledCourses)
         {
@@ -79,4 +45,18 @@
     </div>
 }
 
-<p class="mt-6 text-gray-500 text-center">Total Students Enrolled: @Model.TotalStudents</p>
+@if (Model.LatestCourses.Any())
+{
+    <h2 class="text-2xl font-semibold mt-8 mb-4">Explore Latest Courses</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        @foreach (var course in Model.LatestCourses)
+        {
+            <div class="border rounded p-4 shadow-sm">
+                <h3 class="text-xl font-bold">@course.Title</h3>
+                <p class="text-gray-700">@course.Description</p>
+            </div>
+        }
+    </div>
+}
+
+

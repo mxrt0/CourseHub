@@ -24,6 +24,7 @@ namespace CourseHub.Controllers
             {
                 string userId = _userService.GetUserIdByClaimsPrincipal(User)!;
                 enrolledCourses = await _courseService.GetCoursesByStudentAsync(userId);
+                Console.WriteLine($"Enrolled courses count: {enrolledCourses.Count}");
             }
             var vm = new HomeIndexViewModel
             {

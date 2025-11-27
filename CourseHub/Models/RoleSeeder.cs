@@ -4,11 +4,14 @@ namespace CourseHub.Models;
 
 public class RoleSeeder
 {
+    public static readonly string[] roles = { "Admin", "Instructor", "Student" };
     public static async Task SeedRolesAsync(RoleManager<IdentityRole> roleManager)
     {
-        if (!await roleManager.RoleExistsAsync("Instructor"))
-            await roleManager.CreateAsync(new IdentityRole("Instructor"));
-        if (!await roleManager.RoleExistsAsync("Student"))
-            await roleManager.CreateAsync(new IdentityRole("Student"));
+        foreach (var role in roles)
+        {
+            if (!await roleManager.RoleExistsAsync(role))
+                await roleManager.CreateAsync(new IdentityRole(role));
+        }
+
     }
 }

@@ -101,11 +101,12 @@ h1, h2, h3 {
     font-size: 1.4rem;
 }
 
+
 .nav-link:hover {
     text-decoration: underline;
 }
 
-.navbar .btn-warning {
+.navbar .btn-info {
     font-size: 0.9rem;
 }
 
@@ -253,6 +254,99 @@ h2.mb-4 {
     opacity: 0.9;
     transition: 0.2s;
 }
+
+
+.course-card {
+    background: linear-gradient(135deg, #ffffff 0%, #f0f4f8 100%); /* subtle gradient */
+    padding: 12px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 15px; /* space between cards */
+    max-width: 400px;
+    height: 200px;/* smaller width */
+    width: 100%;
+    align-items: center;
+    text-align: center;
+}
+
+    .course-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
+    }
+
+    .course-card h3 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #1f3556;
+        margin-bottom: 6px;
+    }
+
+    .course-card p {
+        font-size: 0.95rem;
+        color: #4b5563;
+        line-height: 1.4;
+        text-wrap: wrap;
+    }
+
+    .course-card .course-meta {
+        font-size: 0.85rem;
+        color: #6b7280;
+    }
+
+.enroll-btn {
+    display: inline-block;
+    padding: 9px 8px;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #38b2ac, #319795);
+    border: none;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s ease;
+    margin: 0 auto;
+}
+
+    .enroll-btn:hover {
+        background: linear-gradient(90deg, #319795, #2c7a7b);
+        transform: translateY(-2px);
+        box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .enroll-btn:active {
+        transform: translateY(1px);
+        box-shadow: none;
+    }
+
+.login-to-enroll-btn {
+    display: inline-block;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: #fff;
+    background: linear-gradient(90deg, #38b2ac, #319795); /* matching the enroll button */
+    border: none;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+    .login-to-enroll-btn:hover {
+        background: linear-gradient(90deg, #319795, #2c7a7b);
+        transform: translateY(-2px) scale(1.03);
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
+    }
+
+    .login-to-enroll-btn:active {
+        transform: translateY(1px);
+        box-shadow: 0 3px 6px rgba(0, 0, 0, 0.12);
+    }
 
 
 

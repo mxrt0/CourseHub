@@ -47,6 +47,11 @@ namespace CourseHub
 
                 var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
                 await RoleSeeder.SeedRolesAsync(roleManager);
+
+                var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
+                var db = services.GetRequiredService<ApplicationDbContext>();
+
+                await DataSeeder.SeedAsync(db, userManager, roleManager);
             }
 
 

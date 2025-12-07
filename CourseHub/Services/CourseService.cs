@@ -24,9 +24,11 @@ public class CourseService : ICourseService
         await _context.SaveChangesAsync();
     }
 
-    public async Task<List<Course>> GetAllCoursesAsync()
+    public async Task<List<Course>> GetAllCoursesAsync(bool includeEnrollments = false)
     {
-        return await _context.Courses.ToListAsync();
+
+        return includeEnrollments ? await _context.Courses.Include(c => c.Enrollments).ToListAsync()
+                                  : await _context.Courses.ToListAsync();
     }
 
     public async Task<Course?> GetCourseByIdAsync(int id)

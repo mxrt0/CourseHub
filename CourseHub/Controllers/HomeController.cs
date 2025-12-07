@@ -31,6 +31,7 @@ namespace CourseHub.Controllers
                 LatestCourses = courses.OrderByDescending(c => c.CreatedAt).Take(5).ToList(),
                 EnrolledCourses = enrolledCourses ?? new List<Course>()
             };
+
             return View(vm);
         }
 

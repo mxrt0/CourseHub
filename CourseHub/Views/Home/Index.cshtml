@@ -1,5 +1,7 @@
-﻿@model CourseHub.ViewModels.HomeIndexViewModel
-@inject UserManager<ApplicationUser> userManager
+﻿@using System.Security.Claims
+@using CourseHub.ViewModels
+
+@model HomeIndexViewModel
 
 @{
     ViewData["Title"] = "Home";
@@ -20,14 +22,14 @@
         <h2 class="display-3 fw-bold mb-3">Unlock New Skills</h2>
         <p class="lead mb-4 shadow">Join other learners and instructors sharing knowledge.</p>
 
-        @if (!User.Identity!.IsAuthenticated)
+        @if (!User.Identity?.IsAuthenticated ?? false)
         {
             <a class="btn btn-success btn-lg me-2" asp-area="Identity" asp-page="/Account/Register">Get Started</a>
-            <a class="btn btn-outline-light btn-lg" asp-area="Identity" asp-page="/Account/Login">Login</a>
+            <a class="btn btn-outline-light btn-lg" asp-area="Identity" asp-page="/Account/Login">Log In</a>
         }
         else
         {
-            <a class="btn btn-primary btn-lg" asp-controller="Courses" asp-action="Index">Browse Courses</a>
+            <a class="btn btn-primary btn-lg" asp-controller="Courses" asp-action="AllCourses">Browse Courses</a>
         }
     </div>
 </div>
@@ -58,13 +60,13 @@
                         }
                         else if (User.Identity?.IsAuthenticated ?? false)
                         {
-                            <form asp-controller="Course" asp-action="Enroll" asp-route-id="@course.Id" method="post">
+                            <form asp-controller="Courses" asp-action="Enroll" asp-route-id="@course.Id" method="post">
                                 <button class="btn btn-success px-3 py-2 bg-green-500 text-white rounded-lg enroll-btn">Enroll</button>
                             </form>
                         }
 
 
-                        @if (User.IsInRole("Instructor") && course.InstructorId == userManager.GetUserId(User))
+                        @if (User.IsInRole("Instructor") && course.InstructorId == User.FindFirstValue(ClaimTypes.NameIdentifier))
                         {
                             <a class="btn btn-secondary" asp-controller="Courses" asp-action="Edit" asp-route-id="@course.Id">Edit</a>
                             <form method="post" asp-controller="Courses" asp-action="Delete" asp-route-id="@course.Id" onsubmit="return confirm('Are you sure?');">

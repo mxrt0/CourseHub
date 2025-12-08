@@ -2,7 +2,6 @@
 using CourseHub.Models;
 using CourseHub.Services.Contracts;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 namespace CourseHub.Services;
 
@@ -12,13 +11,13 @@ public class UserService : IUserService
     private readonly RoleManager<IdentityRole> _roleManager;
     private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly ApplicationDbContext _context;
-    private readonly DbLogger _logger;
+    private readonly IDbLogger _logger;
 
     public UserService(UserManager<ApplicationUser> userManager,
                        RoleManager<IdentityRole> roleManager,
                        SignInManager<ApplicationUser> signInManager,
                        ApplicationDbContext context,
-                       DbLogger logger)
+                       IDbLogger logger)
     {
         _userManager = userManager;
         _roleManager = roleManager;
@@ -27,58 +26,17 @@ public class UserService : IUserService
         _logger = logger;
     }
 
-    public async Task<int> GetUsersCountAsync() => await _userManager.Users.CountAsync();
-
-    public async Task AssignRoleAsync(ApplicationUser user, string role)
-    {
-        if (!await _roleManager.RoleExistsAsync(role))
-            await _roleManager.CreateAsync(new IdentityRole(role));
-
-        await _userManager.AddToRoleAsync(user, role);
-    }
-
-    public async Task<ApplicationUser?> GetUserByIdAsync(string id)
-    {
-        return await _userManager.FindByIdAsync(id);
-    }
-
     public async Task<IEnumerable<ApplicationUser>> GetUsersInRoleAsync(string role)
     {
-        return (await _userManager.GetUsersInRoleAsync(role)).ToList();
-    }
-
-    public async Task<bool> LoginAsync(string email, string password, bool rememberMe)
-    {
-        var result = await _signInManager.PasswordSignInAsync(email, password, rememberMe, lockoutOnFailure: false);
-        return result.Succeeded;
-    }
-
-    public async Task LogoutAsync()
-    {
-        await _signInManager.SignOutAsync();
-    }
-
-    public async Task<ApplicationUser> RegisterUserAsync(string displayName, string email, string password, string role)
-    {
-        var user = new ApplicationUser
+        try
         {
-            UserName = email,
-            Email = email,
-            DisplayName = displayName
-        };
-
-        var result = await _userManager.CreateAsync(user, password);
-        if (!result.Succeeded)
-            throw new Exception(string.Join(", ", result.Errors.Select(e => e.Description)));
-
-        if (!await _roleManager.RoleExistsAsync(role))
-        {
-            await _roleManager.CreateAsync(new IdentityRole(role));
+            return (await _userManager.GetUsersInRoleAsync(role)).ToList();
         }
-
-        await _userManager.AddToRoleAsync(user, role);
-
-        return user;
+        catch (Exception ex)
+        {
+            await _logger.LogAsync(ex.Message, LogLevel.Error);
+            throw;
+        }
     }
 
     public string? GetUserIdByClaimsPrincipal(ClaimsPrincipal principal)

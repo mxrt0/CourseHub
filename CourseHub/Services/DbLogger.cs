@@ -1,9 +1,10 @@
 ﻿using CourseHub.Data;
 using CourseHub.Models;
+using CourseHub.Services.Contracts;
 
 namespace CourseHub.Services;
 
-public class DbLogger
+public class DbLogger : IDbLogger
 {
     private readonly ApplicationDbContext _context;
     public DbLogger(ApplicationDbContext context)

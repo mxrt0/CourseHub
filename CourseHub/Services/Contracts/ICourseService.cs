@@ -8,4 +8,5 @@ public interface ICourseService
     Task<Course?> GetCourseByIdAsync(int id);
     Task EnrollStudentAsync(string studentId, int courseId);
     Task<List<Course>> GetCoursesByStudentAsync(string studentId);
+    Task AddCourseAsync(string name, string description, string instructorId);
 }

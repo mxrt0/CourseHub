@@ -40,6 +40,7 @@ body {
 .navbar {
     background: linear-gradient(180deg, #e0e0e0, #f5faff);
     box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+
 }
 
 h1, h2, h3 {
@@ -390,9 +391,14 @@ h2.mb-4 {
     padding: 10px 14px;
     border: 1px solid #cbd5e0;
     border-radius: 8px;
-    font-size: 1rem;
-    width: 220px;
+    font-size: 1rem;   
     transition: all 0.2s ease;
+}
+.filter-input {
+    width: 300px;
+}
+.filter-select {
+    width: 200px;
 }
 
     .filter-input:focus,
@@ -487,6 +493,92 @@ h2.mb-4 {
         transform: scale(1.05);
     }
 
+.only-enrolled-wrapper {
+    display: inline-flex;
+    align-items: center;
+}
 
+.only-enrolled-input {
+    display: none; /* hide default checkbox */
+}
+
+.only-enrolled-label {
+    display: inline-block;
+    padding: 6px 12px;
+    background: #e0e0e0; /* light gray base */
+    color: #555;
+    font-weight: 600;
+    font-size: 0.85rem;
+    border-radius: 9999px; /* pill shape */
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.2s ease-in-out;
+}
+
+    .only-enrolled-label:hover {
+        transform: scale(1.06);
+    }
+    /* Checked state */
+.only-enrolled-input:checked + .only-enrolled-label {
+    background: linear-gradient(90deg, #26c6da, #00acc1); /* bright turquoise gradient */
+    color: #fff;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+}
+
+.create-course-hero-btn {
+    background: linear-gradient(135deg, #2ecc71, #27ae60); /* bright green → deep green */
+    border: none;
+    border-radius: 8px;
+    padding: 12px 24px;
+    font-weight: 600;
+    color: white;
+    transition: all 0.2s ease-in-out;
+}
+
+    .create-course-hero-btn:hover {
+        background: linear-gradient(135deg, #27d17c, #1f9d53); /* slightly lighter hover */
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .create-course-hero-btn:active {
+        transform: scale(0.97);
+    }
+
+
+.create-course-wrapper {
+    max-width: 700px;
+    margin: 50px auto;
+    text-align: center;
+}
+
+.create-title {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+    color: #2f3e6e;
+}
+
+.create-course-form {
+    background: white;
+    border-radius: 14px;
+    padding: 25px 35px;
+    border: 1px solid rgba(0,0,0,0.08);
+    background: linear-gradient(145deg, #ffffff, #f7f9fc);
+}
+
+.create-submit-btn {
+    background: linear-gradient(135deg, #00c853, #009624);
+    padding: 12px 25px;
+    border-radius: 10px;
+    font-size: 1.1rem;
+    color: white;
+    transition: 0.25s ease;
+}
+
+    .create-submit-btn:hover {
+        background: linear-gradient(135deg, #00e676, #00c853);
+        transform: translateY(-2px);
+    }
 
 

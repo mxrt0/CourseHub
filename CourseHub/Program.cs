@@ -34,7 +34,7 @@ namespace CourseHub
 
             builder.Services.AddScoped<IUserService, UserService>();
             builder.Services.AddScoped<ICourseService, CourseService>();
-            builder.Services.AddScoped<DbLogger>();
+            builder.Services.AddScoped<IDbLogger, DbLogger>();
             builder.Services.AddSingleton<IEmailSender, EmailSender>();
 
             var app = builder.Build();
@@ -49,9 +49,8 @@ namespace CourseHub
                 await RoleSeeder.SeedRolesAsync(roleManager);
 
                 var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
-                var db = services.GetRequiredService<ApplicationDbContext>();
 
-                await DataSeeder.SeedAsync(db, userManager, roleManager);
+                await DataSeeder.SeedAsync(context, userManager, roleManager);
             }
 
 

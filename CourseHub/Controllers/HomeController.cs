@@ -9,8 +9,8 @@ namespace CourseHub.Controllers
     {
         private readonly ICourseService _courseService;
         private readonly IUserService _userService;
-        public HomeController(ICourseService courseService,
-            IUserService userService)
+
+        public HomeController(ICourseService courseService, IUserService userService)
         {
             _courseService = courseService;
             _userService = userService;
@@ -24,20 +24,14 @@ namespace CourseHub.Controllers
             {
                 string userId = _userService.GetUserIdByClaimsPrincipal(User)!;
                 enrolledCourses = await _courseService.GetCoursesByStudentAsync(userId);
-                Console.WriteLine($"Enrolled courses count: {enrolledCourses.Count}");
             }
+
             var vm = new HomeIndexViewModel
             {
                 LatestCourses = courses.OrderByDescending(c => c.CreatedAt).Take(5).ToList(),
                 EnrolledCourses = enrolledCourses ?? new List<Course>()
             };
-
             return View(vm);
-        }
-
-        public IActionResult Privacy()
-        {
-            return View();
         }
 
     }

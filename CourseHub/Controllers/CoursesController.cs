@@ -16,7 +16,7 @@ namespace CourseHub.Controllers
             _courseService = courseService;
             _userService = userService;
         }
-
+        // TODO: Make smarter arrangement for instructors in the latest courses tab
         public async Task<IActionResult> AllCourses(string search, string instructorName, bool onlyEnrolled)
         {
             IEnumerable<Course> courses = await _courseService.GetAllCoursesAsync(includeEnrollments: true);
@@ -56,6 +56,7 @@ namespace CourseHub.Controllers
 
         [HttpPost]
         [Authorize(Roles = "Instructor")]
+
         public async Task<IActionResult> Create(CreateCourseViewModel model)
         {
             if (!ModelState.IsValid) return View(model);
@@ -83,6 +84,10 @@ namespace CourseHub.Controllers
                 else if (course is null)
                 {
                     return NotFound();
+                }
+                else if (course.InstructorId == userId)
+                {
+                    return RedirectToAction("Index", "Home");
                 }
                 else
                 {

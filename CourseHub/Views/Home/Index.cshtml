@@ -19,7 +19,7 @@
 
 <div class="hero-section d-flex align-items-center justify-content-center text-white w-100 p-0 container-fluid mb-5">
     <div class="hero-content text-center px-3">
-        <h2 class="display-3 fw-bold mb-3">Unlock New Skills & Share Knowledge</h2>
+        <h2 class="display-3 fw-bold mb-3">Unlock New Skills &amp; Inspire Others</h2>
         <p class="lead mb-4 shadow">Join other learners and instructors sharing knowledge and help others.</p>
 
         @if (!User.Identity?.IsAuthenticated ?? false)
@@ -35,7 +35,7 @@
                 <div class="mt-4 text-center">
                     <a asp-controller="Courses" asp-action="Create"
                        class="btn btn-lg btn-primary create-course-hero-btn">
-                        ➕ Add New Course
+                        ➕ Create New Course
                     </a>
                 </div>
             }
@@ -54,33 +54,37 @@
                     <div class="course-content">
                         <h3 class="text-xl font-bold mb-2">@course.Title</h3>
                         <p class="text-gray-600 mb-3">@course.Description</p>
-                        @if (course.Instructor is not null)
+                        @if (course.Instructor is not null && course.InstructorId != User.FindFirstValue(ClaimTypes.NameIdentifier))
                         {
                             <p class="course-meta text-sm text-gray-500 mb-3">Instructor: @course.Instructor?.DisplayName</p>
                         }
                     </div>
                     <div class="flex flex-wrap gap-2">
-                        
+
                         @if (Model.EnrolledCourses.Any(e => e.Id == course.Id))
                         {
                             <span class="enrolled-badge">
                                 Already Enrolled
                             </span>
                         }
-                        else if (User.Identity?.IsAuthenticated ?? false)
+                        else if (course.InstructorId != User.FindFirstValue(ClaimTypes.NameIdentifier))
                         {
                             <form asp-controller="Courses" asp-action="Enroll" asp-route-id="@course.Id" method="post">
                                 <button class="btn btn-success px-3 py-2 bg-green-500 text-white rounded-lg enroll-btn">Enroll</button>
                             </form>
                         }
 
-
+                       
                         @if (User.IsInRole("Instructor") && course.InstructorId == User.FindFirstValue(ClaimTypes.NameIdentifier))
                         {
-                            <a class="btn btn-secondary" asp-controller="Courses" asp-action="Edit" asp-route-id="@course.Id">Edit</a>
-                            <form method="post" asp-controller="Courses" asp-action="Delete" asp-route-id="@course.Id" onsubmit="return confirm('Are you sure?');">
-                                <button type="submit" class="btn btn-danger">Delete</button>
-                            </form>
+                            <div class="d-flex flex-row gap-3">
+                                <a class="btn btn-secondary" asp-controller="Courses" asp-action="Edit" asp-route-id="@course.Id">Edit</a>
+                                <form class="inline-block" method="post" asp-controller="Courses" asp-action="Delete" asp-route-id="@course.Id" onsubmit="return confirm('Are you sure?');">
+                                    <button type="submit" class="btn btn-danger">Delete</button>
+                                </form>
+                            </div>
+
+
                         }
                         
                         @if (!(User.Identity?.IsAuthenticated ?? false))
@@ -98,4 +102,12 @@
 
 }
 
-
+<script>
+    const alertMessage = document.querySelector('.alert');
+    if (alertMessage) {
+        setTimeout(() => {
+            alertMessage.classList.add('hidden');
+            setTimeout(() => alertMessage.style.display = 'none', 400);
+        }, 2800);
+    }
+</script>

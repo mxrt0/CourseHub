@@ -63,7 +63,11 @@ public class CourseService : ICourseService
     {
         try
         {
-            return includeEnrollments ? await _context.Courses.Include(c => c.Enrollments).Include(c => c.Instructor).ToListAsync()
+            return includeEnrollments ? await _context.Courses
+                .Include(c => c.Enrollments)
+                .ThenInclude(e => e.Student)
+                .Include(c => c.Instructor)
+                .ToListAsync()
                                   : await _context.Courses.Include(c => c.Instructor).ToListAsync();
         }
         catch (Exception ex)

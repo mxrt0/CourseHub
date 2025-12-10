@@ -37,6 +37,11 @@ namespace CourseHub
             builder.Services.AddScoped<IDbLogger, DbLogger>();
             builder.Services.AddSingleton<IEmailSender, EmailSender>();
 
+            builder.Services.ConfigureApplicationCookie(options =>
+            {
+                options.LoginPath = "/Identity/Account/Login";
+            });
+
             var app = builder.Build();
 
             using (var scope = app.Services.CreateScope())

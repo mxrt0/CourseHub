@@ -16,23 +16,42 @@ namespace CourseHub.Controllers
             _courseService = courseService;
             _userService = userService;
         }
-        // TODO: Make smarter arrangement for instructors in the latest courses tab
-        public async Task<IActionResult> AllCourses(string search, string instructorName, bool onlyEnrolled)
+
+        public async Task<IActionResult> AllCourses(string search, string instructorName, bool onlyEnrolled, bool myCreated = false, bool myEnrolled = false)
         {
             IEnumerable<Course> courses = await _courseService.GetAllCoursesAsync(includeEnrollments: true);
-
+            string? userId = _userService.GetUserIdByClaimsPrincipal(User);
+            var instructors = await _userService.GetUsersInRoleAsync("Instructor");
+            if (!myCreated && !myEnrolled)
+            {
+                if (await _userService.IsInRoleAsync(userId, "Instructor"))
+                {
+                    courses = courses.Where(c => c.InstructorId != userId);
+                    instructors = instructors.Where(i => i.Id != userId);
+                }
+            }
             if (!string.IsNullOrWhiteSpace(search))
             {
                 courses = courses.Where(c => c.Description.Contains(search, StringComparison.OrdinalIgnoreCase)
                                             || c.Title.Contains(search, StringComparison.OrdinalIgnoreCase));
             }
 
-            if (!string.IsNullOrEmpty(instructorName))
+            if (myCreated && userId is not null)
+            {
+                courses = courses.Where(c => c.InstructorId == userId);
+            }
+
+            if (myEnrolled && userId is not null)
+            {
+                var enrolled = await _courseService.GetCoursesByStudentAsync(userId);
+                courses = courses.Intersect(enrolled);
+            }
+            if (!string.IsNullOrWhiteSpace(instructorName) && !myCreated)
             {
                 courses = courses.Where(c => c.Instructor is not null && c.Instructor.DisplayName == instructorName);
             }
 
-            var instructors = await _userService.GetUsersInRoleAsync("Instructor");
+
 
             var model = new AllCoursesViewModel
             {
@@ -43,6 +62,8 @@ namespace CourseHub.Controllers
                 SelectedInstructorId = (await _userService.GetUsersInRoleAsync("Instructor"))?
                                         .FirstOrDefault(u => u.DisplayName == instructorName)?
                                         .Id ?? "N/A",
+                ShowOnlyMyCreated = myCreated,
+                ShowOnlyMyEnrolled = myEnrolled,
             };
             return View(model);
         }
@@ -70,7 +91,7 @@ namespace CourseHub.Controllers
         }
 
         [Authorize]
-
+        [HttpPost]
         public async Task<IActionResult> Enroll(int id)
         {
             try
@@ -79,7 +100,7 @@ namespace CourseHub.Controllers
                 string? userId = _userService.GetUserIdByClaimsPrincipal(User);
                 if (userId is null)
                 {
-                    return RedirectToPage("/Account/Login", new { area = "Identity", returnUrl = $"/Courses/Enroll/{id}" });
+                    return RedirectToPage("/Identity/Account/Login", new { returnUrl = $"/Courses/Enroll/{id}" });
                 }
                 else if (course is null)
                 {

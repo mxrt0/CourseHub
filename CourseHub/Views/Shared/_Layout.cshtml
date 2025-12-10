@@ -32,7 +32,7 @@
                     <!-- Left nav -->
                     <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                         <li class="nav-item">
-                            <a class="nav-link" asp-controller="Courses" asp-action="AllCourses">Courses</a>
+                            <a class="nav-link" asp-controller="Courses" asp-action="AllCourses">Browse Courses</a>
                         </li>
                         @if (User.IsInRole("Instructor"))
                         {
@@ -40,6 +40,17 @@
                                 <a class="nav-link fw-bold" style="color: #27ae60" asp-controller="Courses" asp-action="Create">
                                     ➕ Create Course
                                 </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Courses" asp-action="AllCourses" 
+                                  asp-route-myCreated="true">My Courses</a>
+                            </li>
+                        }
+                        else if (User.IsInRole("Student"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Courses" asp-action="AllCourses"
+                                   asp-route-myEnrolled="true">My Enrollments</a>
                             </li>
                         }
                     </ul>

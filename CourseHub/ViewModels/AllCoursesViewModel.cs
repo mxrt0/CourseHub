@@ -9,4 +9,6 @@ public class AllCoursesViewModel
 
     public string? SearchQuery { get; set; }
     public string? SelectedInstructorId { get; set; }
+    public bool ShowOnlyMyCreated { get; set; }
+    public bool ShowOnlyMyEnrolled { get; set; }
 }

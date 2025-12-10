@@ -44,4 +44,14 @@ public class UserService : IUserService
         return _userManager.GetUserId(principal);
 
     }
+
+    public async Task<bool> IsInRoleAsync(string? userId, string role)
+    {
+        ApplicationUser? user = await _userManager.FindByIdAsync(userId);
+        if (user is null)
+        {
+            return false;
+        }
+        return await _userManager.IsInRoleAsync(user, role);
+    }
 }

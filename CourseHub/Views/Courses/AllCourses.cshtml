@@ -6,10 +6,28 @@
     ViewData["Title"] = "All Courses";
 }
 
-<h1 class="text-3xl font-bold mb-6 text-center">Explore Courses</h1>
-<p class="text-center mb-8 text-gray-700">
-    Browse available courses, enroll, or manage your own if you are an instructor or admin.
-</p>
+@if(!Model.ShowOnlyMyEnrolled && !Model.ShowOnlyMyCreated)
+{
+    <h1 class="text-3xl font-bold mb-6 text-center">Explore Courses</h1>
+    <p class="text-center mb-8 text-gray-700">
+        Browse and enroll in available courses.
+    </p>
+}
+else if (Model.ShowOnlyMyEnrolled)
+{
+    <h1 class="text-3xl font-bold mb-6 text-center">Your Enrollments</h1>
+    <p class="text-center mb-8 text-gray-700">
+        Review the courses you are enrolled in.
+    </p>
+}
+else
+{
+    <h1 class="text-3xl font-bold mb-6 text-center">Your Courses</h1>
+    <p class="text-center mb-8 text-gray-700">
+        Manage your courses.
+    </p>
+}
+
 
 <div class="filter-bar mb-6">
     <form method="get" class="d-flex gap-3 filter-form justify-content-center">       
@@ -17,31 +35,49 @@
                name="search"
                value="@Model.SearchQuery"
                placeholder="Search courses..."
-               class="filter-input" />
+               class="filter-input" 
+               />
+      
+        @if (!Model.ShowOnlyMyEnrolled && !Model.ShowOnlyMyCreated)
+        {
+            <select name="instructorName" class="filter-select">
+                <option value="">All Instructors</option>
+                @foreach (var instructor in Model.Instructors)
+                {
+                    <option value="@instructor.DisplayName"
+                            selected="@(Model.SelectedInstructorId == instructor.Id)">
+                        @instructor.DisplayName
+                    </option>
+                }
+            </select>
+        }       
 
-        <div class="only-enrolled-wrapper">
-            <input type="checkbox" name="onlyEnrolled" value="true" id="onlyEnrolled" class="only-enrolled-input"
-                   @(Context.Request.Query["onlyEnrolled"] == "true" ? "checked" : "") />
-            <label for="onlyEnrolled" class="form-check-label only-enrolled-label">Only Enrolled</label>
-        </div>
+        <button type="submit" class="filter-btn">
+            Apply
+        </button>
 
-        <select name="instructorName" class="filter-select">
-            <option value="">All Instructors</option>
-            @foreach (var instructor in Model.Instructors)
-            {
-                <option value="@instructor.DisplayName"
-                        selected="@(Model.SelectedInstructorId == instructor.Id)">
-                    @instructor.DisplayName
-                </option>
-            }
-        </select>
+        @if (Model.ShowOnlyMyCreated)
+        {
+            <input type="hidden" name="myCreated" value="true" />
+            <a asp-controller="Courses"
+               asp-action="AllCourses"
+               asp-route-myCreated="true"
+               class="clear-btn">
+                Clear Filters
+            </a>
+        }
+        else if (Model.ShowOnlyMyEnrolled)
+        {
+            <input type="hidden" name="myEnrolled" value="true" />
+            <a asp-controller="Courses"
+               asp-action="AllCourses"
+               asp-route-myEnrolled="true"
+               class="clear-btn">
+                Clear Filters
+            </a>
+        }
 
-        <button type="submit" class="filter-btn">Apply</button>
-        <a asp-controller="Courses"
-           asp-action="AllCourses"
-           class="clear-btn">
-            Clear Filters
-        </a>
+        
     </form>
 </div>
 @if (Model.Courses.Any())
@@ -54,19 +90,20 @@
                     <div class="course-content">
                         <h3 class="text-xl font-bold mb-2">@course.Title</h3>
                         <p class="text-gray-600 mb-2">@course.Description</p>                    
-                        @if (course.Instructor is not null)
+                        @if (course.Instructor is not null && !Model.ShowOnlyMyCreated)
                         {
                             <p class="course-meta text-sm text-gray-500 mb-1">Instructor: @course.Instructor?.DisplayName</p>
                         }
                     </div>
                     <div class="d-flex flex-wrap gap-2">
-                        @if (course.Enrollments.Any(e => e.StudentId == User.FindFirstValue(ClaimTypes.NameIdentifier)))  
+                        @if (Model.ShowOnlyMyEnrolled)  
                         {
                             <span class="enrolled-badge">
                                 Already Enrolled
                             </span>
                         }
-                        else if (User.Identity?.IsAuthenticated ?? false)
+                        else if (!Model.ShowOnlyMyEnrolled 
+                        && !Model.ShowOnlyMyCreated)
                         {
                             <form asp-controller="Courses" asp-action="Enroll" asp-route-id="@course.Id" method="post">
                                 <button class="btn btn-success px-3 py-2 bg-green-500 text-white rounded-lg enroll-btn">
@@ -75,20 +112,12 @@
                             </form>
                         }
 
-                        @if (User.IsInRole("Instructor") && course.InstructorId == User.FindFirstValue(ClaimTypes.NameIdentifier))
+                        @if (Model.ShowOnlyMyCreated)
                         {
                             <a class="btn btn-secondary" asp-controller="Courses" asp-action="Edit" asp-route-id="@course.Id">Edit</a>
                             <form method="post" asp-controller="Courses" asp-action="Delete" asp-route-id="@course.Id" onsubmit="return confirm('Are you sure?');">
                                 <button type="submit" class="btn btn-danger">Delete</button>
                             </form>
-                        }
-                        
-                        @if (!(User.Identity?.IsAuthenticated ?? false))
-                        {
-                            <a asp-area="Identity" asp-page="/Account/Login"
-                               class="px-3 py-2 rounded-lg bg-indigo-500 hover:bg-indigo-600 login-to-enroll-btn">
-                                Login to Enroll
-                            </a>
                         }
                     </div>
                 </div>
@@ -98,6 +127,6 @@
 }
 else
 {
-    <p class="text-center text-gray-500">No courses available at the moment.</p>
+    <p class="text-center text-gray-500">No courses match the criteria.</p>
 }
 

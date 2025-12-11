@@ -11,4 +11,5 @@ public class AllCoursesViewModel
     public string? SelectedInstructorId { get; set; }
     public bool ShowOnlyMyCreated { get; set; }
     public bool ShowOnlyMyEnrolled { get; set; }
+    public string? Sort { get; set; }
 }

@@ -17,7 +17,7 @@ namespace CourseHub.Controllers
             _userService = userService;
         }
 
-        public async Task<IActionResult> AllCourses(string search, string instructorName, bool onlyEnrolled, bool myCreated = false, bool myEnrolled = false)
+        public async Task<IActionResult> AllCourses(string search, string instructorName, bool onlyEnrolled, string sort, bool myCreated = false, bool myEnrolled = false)
         {
             IEnumerable<Course> courses = await _courseService.GetAllCoursesAsync(includeEnrollments: true);
             string? userId = _userService.GetUserIdByClaimsPrincipal(User);
@@ -34,6 +34,16 @@ namespace CourseHub.Controllers
             {
                 courses = courses.Where(c => c.Description.Contains(search, StringComparison.OrdinalIgnoreCase)
                                             || c.Title.Contains(search, StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (!string.IsNullOrEmpty(sort))
+            {
+                courses = sort switch
+                {
+                    "newest" => courses.OrderByDescending(c => c.CreatedAt).ToList(),
+                    "oldest" => courses.OrderBy(c => c.CreatedAt).ToList(),
+                    _ => courses
+                };
             }
 
             if (myCreated && userId is not null)
@@ -64,6 +74,7 @@ namespace CourseHub.Controllers
                                         .Id ?? "N/A",
                 ShowOnlyMyCreated = myCreated,
                 ShowOnlyMyEnrolled = myEnrolled,
+                Sort = sort
             };
             return View(model);
         }

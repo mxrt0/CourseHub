@@ -588,3 +588,21 @@ h2.mb-4 {
         opacity: 0;
     }
 
+.sort-dropdown {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid #d0d0d0;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+    .sort-dropdown:hover, .filter-select:hover {
+        box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+    }
+
+    .sort-dropdown:focus, .filter-select:focus {
+        outline: none;
+        border-color: #6aa6ff;
+        box-shadow: 0 0 0 3px rgba(106,166,255,0.3);
+    }

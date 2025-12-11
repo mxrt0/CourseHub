@@ -28,9 +28,22 @@ else
     </p>
 }
 
+    
 
-<div class="filter-bar mb-6">
-    <form method="get" class="d-flex gap-3 filter-form justify-content-center">       
+    <form method="get" class="d-flex gap-3 filter-form justify-content-center">
+    <select name="sort" class="sort-dropdown" onchange="this.form.submit()">
+        <option value="">Sort By</option>
+        @if (Model.Sort == "newest")
+        {
+            <option value="newest" selected>Newest First</option>
+            <option value="oldest">Oldest First</option>
+        }
+        else
+        {
+            <option value="newest">Newest First</option>
+            <option value="oldest" selected>Oldest First</option>
+        }
+    </select>
         <input type="text"
                name="search"
                value="@Model.SearchQuery"
@@ -76,10 +89,15 @@ else
                 Clear Filters
             </a>
         }
-
-        
+        else
+        {
+            <a asp-controller="Courses"
+               asp-action="AllCourses"
+               class="clear-btn">
+                Clear Filters
+            </a>
+        }       
     </form>
-</div>
 @if (Model.Courses.Any())
 {
     <div class="d-flex flex-wrap justify-content-center gap-4">

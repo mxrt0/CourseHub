@@ -102,18 +102,36 @@ namespace CourseHub.Controllers
         }
 
         [Authorize]
-        [HttpPost]
+        [HttpGet]
         public async Task<IActionResult> Enroll(int id)
+        {
+            var course = await _courseService.GetCourseByIdAsync(id);
+            if (course == null)
+                return NotFound();
+
+            string? userId = _userService.GetUserIdByClaimsPrincipal(User);
+            if (userId is null)
+            {
+                return RedirectToPage("/Identity/Account/Login",
+                        new { returnUrl = Url.Action("Enroll", "Courses", new { id }) });
+            }
+
+            return View("RequestEnroll", course);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> EnrollConfirmed(int id)
         {
             try
             {
                 var course = await _courseService.GetCourseByIdAsync(id);
-                string? userId = _userService.GetUserIdByClaimsPrincipal(User);
+                string? userId = _userService.GetUserIdByClaimsPrincipal(User)!;
                 if (userId is null)
                 {
-                    return RedirectToPage("/Identity/Account/Login", new { returnUrl = $"/Courses/Enroll/{id}" });
+                    string returnUrl = Url.Action("Enroll", "Courses", new { id })!;
+                    return RedirectToPage("/Identity/Account/Login", new { returnUrl });
                 }
-                else if (course is null)
+                if (course is null)
                 {
                     return NotFound();
                 }

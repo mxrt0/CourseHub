@@ -69,37 +69,15 @@
                         }
                         else if (course.InstructorId != User.FindFirstValue(ClaimTypes.NameIdentifier))
                         {
-                            <form asp-controller="Courses" asp-action="Enroll" asp-route-id="@course.Id" method="post">
+                            <form asp-controller="Courses" asp-action="Enroll" asp-route-id="@course.Id" method="get">
                                 <button class="btn btn-success px-3 py-2 bg-green-500 text-white rounded-lg enroll-btn">Enroll</button>
                             </form>
-                        }
-
-                       
-                        @if (User.IsInRole("Instructor") && course.InstructorId == User.FindFirstValue(ClaimTypes.NameIdentifier))
-                        {
-                            <div class="d-flex flex-row gap-3">
-                                <a class="btn btn-secondary" asp-controller="Courses" asp-action="Edit" asp-route-id="@course.Id">Edit</a>
-                                <form class="inline-block" method="post" asp-controller="Courses" asp-action="Delete" asp-route-id="@course.Id" onsubmit="return confirm('Are you sure?');">
-                                    <button type="submit" class="btn btn-danger">Delete</button>
-                                </form>
-                            </div>
-
-
-                        }
-                        
-                        @if (!(User.Identity?.IsAuthenticated ?? false))
-                        {
-                            <a asp-area="Identity" asp-page="/Account/Login"
-                               class="px-3 py-2 rounded-lg bg-indigo-500 hover:bg-indigo-600 login-to-enroll-btn">
-                                Login to Enroll
-                            </a>
                         }
                     </div>
                 </div>
             </div>
         }
     </div>
-
 }
 
 <script>

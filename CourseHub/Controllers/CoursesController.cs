@@ -116,6 +116,12 @@ namespace CourseHub.Controllers
                         new { returnUrl = Url.Action("Enroll", "Courses", new { id }) });
             }
 
+            if (await _courseService.IsUserEnrolledAsync(userId, course.Id))
+            {
+                TempData["InfoMessage"] = "You have already enrolled for this course!";
+                return RedirectToAction(nameof(AllCourses));
+            }
+
             return View("RequestEnroll", course);
         }
 
@@ -141,7 +147,15 @@ namespace CourseHub.Controllers
                 }
                 else
                 {
-                    await _courseService.EnrollStudentAsync(userId, course.Id);
+                    if (await _courseService.IsUserEnrolledAsync(userId, course.Id))
+                    {
+                        TempData["InfoMessage"] = "You have already enrolled in this course!";
+                        return RedirectToAction(nameof(AllCourses));
+                    }
+                    else
+                    {
+                        await _courseService.EnrollStudentAsync(userId, course.Id);
+                    }
                 }
                 return RedirectToAction(nameof(Enrolled), new { id = course.Id });
             }
@@ -155,7 +169,6 @@ namespace CourseHub.Controllers
                 return View("~/Views/Shared/Error.cshtml", vm);
             }
         }
-
         public async Task<IActionResult> Enrolled(int id)
         {
             var course = await _courseService.GetCourseByIdAsync(id);
@@ -166,5 +179,43 @@ namespace CourseHub.Controllers
             return View(course);
         }
 
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
+        {
+            var course = await _courseService.GetCourseByIdAsync(id);
+            if (course is null)
+            {
+                return NotFound();
+            }
+            if (course.InstructorId != _userService.GetUserIdByClaimsPrincipal(User))
+            {
+                return Unauthorized();
+            }
+            return View(course);
+        }
+        [HttpPost]
+        [Authorize(Roles = "Instructor")]
+        [ActionName("Edit")]
+        public async Task<IActionResult> EditConfirmed(int id, Course newCourse)
+        {
+            var course = await _courseService.GetCourseByIdAsync(id);
+            if (!ModelState.IsValid)
+            {
+                return View(course);
+            }
+            if (course is null)
+            {
+                return NotFound();
+            }
+            if (course.InstructorId != _userService.GetUserIdByClaimsPrincipal(User))
+            {
+                return Unauthorized();
+            }
+            await _courseService.EditCourseAsync(id, newCourse.Title, newCourse.Description);
+            TempData["InfoMessage"] = "Course edited successfully!";
+            return RedirectToAction(nameof(AllCourses), new { myCreated = true });
+        }
+
+        // TODO: Add Unenroll and Delete Course
     }
 }

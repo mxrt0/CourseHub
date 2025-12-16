@@ -40,8 +40,28 @@ public class CourseService : ICourseService
         }
     }
 
-    public async Task EnrollStudentAsync(string studentId, int courseId)
+    public Task DeleteCourseAsync(int id)
     {
+        throw new NotImplementedException();
+    }
+
+    public async Task EditCourseAsync(int id, string newTitle, string newDesc)
+    {
+        var course = await this.GetCourseByIdAsync(id);
+        course!.Title = newTitle;
+        course.Description = newDesc;
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task<bool> IsUserEnrolledAsync(string userId, int courseId)
+    {
+        return await _context.Enrollments
+        .AnyAsync(e => e.StudentId == userId && e.CourseId == courseId);
+    }
+
+    public async Task<bool> EnrollStudentAsync(string studentId, int courseId)
+    {
+        if (await IsUserEnrolledAsync(studentId, courseId)) return false;
         try
         {
             var entry = new Enrollment
@@ -51,6 +71,7 @@ public class CourseService : ICourseService
             };
             await _context.Enrollments.AddAsync(entry);
             await _context.SaveChangesAsync();
+            return true;
         }
         catch (Exception ex)
         {
@@ -79,7 +100,7 @@ public class CourseService : ICourseService
 
     public async Task<Course?> GetCourseByIdAsync(int id)
     {
-        return await _context.Courses.FindAsync(id);
+        return await _context.Courses.Include(c => c.Instructor).FirstOrDefaultAsync(c => c.Id == id);
     }
 
     public async Task<List<Course>> GetCoursesByStudentAsync(string studentId)

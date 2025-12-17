@@ -120,5 +120,12 @@ public class CourseService : ICourseService
         }
     }
 
-
+    public async Task<bool> UnenrollStudentAsync(string studentId, int courseId)
+    {
+        var enrollmentToRemove = await _context.Enrollments.FindAsync(studentId, courseId);
+        if (enrollmentToRemove is null) return false;
+        _context.Enrollments.Remove(enrollmentToRemove);
+        await _context.SaveChangesAsync();
+        return true;
+    }
 }

@@ -12,4 +12,5 @@ public interface ICourseService
     Task DeleteCourseAsync(int id);
     Task EditCourseAsync(int id, string newTitle, string newDesc);
     Task<bool> IsUserEnrolledAsync(string userId, int courseId);
+    Task<bool> UnenrollStudentAsync(string studentId, int courseId);
 }

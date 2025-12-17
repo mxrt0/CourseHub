@@ -216,6 +216,23 @@ namespace CourseHub.Controllers
             return RedirectToAction(nameof(AllCourses), new { myCreated = true });
         }
 
-        // TODO: Add Unenroll and Delete Course
+        [Authorize]
+        [HttpPost]
+        public async Task<IActionResult> Unenroll(int id)
+        {
+            var userId = _userService.GetUserIdByClaimsPrincipal(User)!;
+
+            if (!await _courseService.IsUserEnrolledAsync(userId, id))
+            {
+                TempData["InfoMessage"] = "You have already unenrolled from this course!";
+                return RedirectToAction(nameof(AllCourses), new { myEnrolled = true });
+            }
+
+            await _courseService.UnenrollStudentAsync(userId, id);
+            TempData["InfoMessage"] = "You have successfully unenrolled.";
+            return RedirectToAction(nameof(AllCourses), new { myEnrolled = true });
+        }
+
+        // TODO: Add Delete Course Functionality
     }
 }

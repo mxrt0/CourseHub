@@ -35,10 +35,14 @@
                             <a class="nav-link" asp-controller="Courses" asp-action="AllCourses">Browse Courses</a>
                         </li>
                                                
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Courses" asp-action="AllCourses"
-                                asp-route-myEnrolled="true">My Enrollments</a>
-                        </li>
+                        @if (User.Identity?.IsAuthenticated ?? false)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Courses" asp-action="AllCourses"
+                                   asp-route-myEnrolled="true">My Enrollments</a>
+                            </li>
+                        }
+                        
                         @if (User.IsInRole("Instructor"))
                         {
                             <li class="nav-item">

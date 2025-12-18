@@ -40,9 +40,16 @@ public class CourseService : ICourseService
         }
     }
 
-    public Task DeleteCourseAsync(int id)
+    public async Task DeleteCourseAsync(int id)
     {
-        throw new NotImplementedException();
+        var courseToRemove = await _context.Courses.FindAsync(id);
+        if (courseToRemove is not null)
+        {
+            var enrollmentsToDelete = _context.Enrollments.Where(e => e.CourseId == id);
+            _context.Courses.Remove(courseToRemove);
+            await _context.SaveChangesAsync();
+
+        }
     }
 
     public async Task EditCourseAsync(int id, string newTitle, string newDesc)

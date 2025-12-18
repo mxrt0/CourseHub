@@ -826,3 +826,21 @@ h2.mb-4 {
         transform: translateY(-1px);
         box-shadow: 0 6px 14px rgba(220, 38, 38, 0.35);
     }
+.delete-modal {
+    border-radius: 14px;
+}
+
+.delete-course-title {
+    font-weight: 700;
+    color: #dc3545;
+    font-size: 1.05rem;
+}
+
+.delete-modal .modal-header {
+    border-bottom: none;
+}
+
+.delete-modal .modal-footer {
+    border-top: none;
+}
+

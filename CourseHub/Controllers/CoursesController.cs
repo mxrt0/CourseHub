@@ -88,7 +88,6 @@ namespace CourseHub.Controllers
 
         [HttpPost]
         [Authorize(Roles = "Instructor")]
-
         public async Task<IActionResult> Create(CreateCourseViewModel model)
         {
             if (!ModelState.IsValid) return View(model);
@@ -180,6 +179,7 @@ namespace CourseHub.Controllers
         }
 
         [HttpGet]
+        [Authorize(Roles = "Instructor")]
         public async Task<IActionResult> Edit(int id)
         {
             var course = await _courseService.GetCourseByIdAsync(id);
@@ -233,6 +233,15 @@ namespace CourseHub.Controllers
             return RedirectToAction(nameof(AllCourses), new { myEnrolled = true });
         }
 
-        // TODO: Add Delete Course Functionality
+        [HttpPost]
+        [Authorize(Roles = "Instructor")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            await _courseService.DeleteCourseAsync(id);
+            TempData["InfoMessage"] = "Course deleted successfully!";
+            return RedirectToAction(nameof(AllCourses), new { myCreated = true });
+        }
+
+        // TODO: Fix Delete Button styling
     }
 }

@@ -149,9 +149,12 @@ else
                         @if (Model.ShowOnlyMyCreated)
                         {
                             <a class="btn btn-secondary" asp-controller="Courses" asp-action="Edit" asp-route-id="@course.Id">Edit</a>
-                            <form method="post" asp-controller="Courses" asp-action="Delete" asp-route-id="@course.Id" onsubmit="return confirm('Are you sure?');">
-                                <button type="submit" class="btn btn-danger">Delete</button>
-                            </form>
+                            <button type="button"
+                                    class="btn btn-sm btn-danger"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#deleteCourseModal-@course.Id">
+                                Delete
+                            </button>
                         }
                     </div>
                 </div>
@@ -195,6 +198,64 @@ else
                                     <button type="submit"
                                             class="btn btn-danger">
                                         Unenroll
+                                    </button>
+                                </form>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        @if (Model.ShowOnlyMyCreated)
+        {
+            foreach (var course in Model.Courses)
+            {
+                <div class="modal fade"
+                     id="deleteCourseModal-@course.Id"
+                     tabindex="-1"
+                     aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content delete-modal">
+
+                            <div class="modal-header">
+                                <h5 class="modal-title text-danger">
+                                    ⚠ Delete Course
+                                </h5>
+                                <button type="button"
+                                        class="btn-close"
+                                        data-bs-dismiss="modal">
+                                </button>
+                            </div>
+
+                            <div class="modal-body text-center">
+                                <p class="fw-semibold mb-2">
+                                    Are you sure you want to delete
+                                </p>
+
+                                <h6 class="delete-course-title">
+                                    @course.Title
+                                </h6>
+
+                                <p class="text-muted small mt-2">
+                                    This action cannot be undone.
+                                </p>
+                            </div>
+
+                            <div class="modal-footer justify-content-center gap-3">
+                                <button type="button"
+                                        class="btn btn-light px-4"
+                                        data-bs-dismiss="modal">
+                                    Cancel
+                                </button>
+
+                                <form asp-controller="Courses"
+                                      asp-action="Delete"
+                                      asp-route-id="@course.Id"
+                                      method="post">
+                                    <button type="submit"
+                                            class="btn btn-danger px-4">
+                                        Delete
                                     </button>
                                 </form>
                             </div>

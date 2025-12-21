@@ -836,3 +836,35 @@ h2.mb-4 {
     font-weight: 500;
     border-radius: 18px;
 }
+.complete-btn {
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-weight: 500;
+}
+
+.completed-badge {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #d4edda, #c3e6cb);
+    color: #155724;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+.form-check {
+    display: flex;
+    align-items: center; /* vertically center the checkbox and label */
+    gap: 0.3rem; /* small space between checkbox and label */
+    margin: 0; /* remove default margin */
+}
+    .form-check .form-check-input {
+        width: 1.2rem;
+        height: 1.2rem;
+        accent-color: #28a745; /* green check color */
+        cursor: pointer;
+    }
+    .form-check .form-check-label {
+        font-size: 0.9rem;
+        color: #343a40;
+        cursor: pointer;
+    }

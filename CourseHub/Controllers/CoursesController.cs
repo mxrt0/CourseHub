@@ -4,6 +4,7 @@ using CourseHub.Utils;
 using CourseHub.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace CourseHub.Controllers
 {
@@ -17,7 +18,7 @@ namespace CourseHub.Controllers
             _userService = userService;
         }
 
-        public async Task<IActionResult> AllCourses(string search, string instructorName, bool onlyEnrolled, string sort, bool myCreated = false, bool myEnrolled = false)
+        public async Task<IActionResult> AllCourses(string search, string instructorName, bool onlyEnrolled, string sort = "newest", bool myCreated = false, bool myEnrolled = false, bool showCompletedOnly = false)
         {
             IEnumerable<Course> courses = await _courseService.GetAllCoursesAsync(includeEnrollments: true);
             string? userId = _userService.GetUserIdByClaimsPrincipal(User);
@@ -42,6 +43,12 @@ namespace CourseHub.Controllers
                 {
                     "newest" => courses.OrderByDescending(c => c.CreatedAt).ToList(),
                     "oldest" => courses.OrderBy(c => c.CreatedAt).ToList(),
+                    "recent" => courses = courses.OrderBy(c =>
+                    {
+                        var val = c.Enrollments.Select(e => e.CompletedAt).FirstOrDefault();
+                        return val == null;
+                    })
+                    .ThenByDescending(c => c.Enrollments.Select(e => e.CompletedAt).FirstOrDefault()),
                     _ => courses
                 };
             }
@@ -55,13 +62,13 @@ namespace CourseHub.Controllers
             {
                 var enrolled = await _courseService.GetCoursesByStudentAsync(userId);
                 courses = courses.Intersect(enrolled);
+                if (showCompletedOnly)
+                    courses = courses.Where(c => c.Enrollments.Any(e => e.CompletedAt != null && e.StudentId == User.FindFirstValue(ClaimTypes.NameIdentifier)));
             }
             if (!string.IsNullOrWhiteSpace(instructorName) && !myCreated)
             {
                 courses = courses.Where(c => c.Instructor is not null && c.Instructor.DisplayName == instructorName);
             }
-
-
 
             var model = new AllCoursesViewModel
             {
@@ -74,7 +81,8 @@ namespace CourseHub.Controllers
                                         .Id ?? "N/A",
                 ShowOnlyMyCreated = myCreated,
                 ShowOnlyMyEnrolled = myEnrolled,
-                Sort = sort
+                Sort = sort,
+                ShowCompleted = showCompletedOnly
             };
             return View(model);
         }
@@ -242,6 +250,20 @@ namespace CourseHub.Controllers
             return RedirectToAction(nameof(AllCourses), new { myCreated = true });
         }
 
-        // TODO: Fix Delete Button styling
+        [Authorize]
+        [HttpPost]
+        public async Task<IActionResult> MarkCompleted(int id)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+
+            var success = await _courseService.MarkCourseCompletedAsync(userId, id);
+
+            if (!success)
+                return BadRequest();
+
+            TempData["InfoMessage"] = "Course completed!";
+            return RedirectToAction(nameof(AllCourses), new { myEnrolled = true });
+        }
+
     }
 }

@@ -123,35 +123,35 @@ namespace CourseHub.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 11, 15, 19, 57, 6, 271, DateTimeKind.Utc).AddTicks(7239),
+                            CreatedAt = new DateTime(2025, 12, 11, 17, 55, 44, 628, DateTimeKind.Utc).AddTicks(1175),
                             Description = "Learn the basics of C# programming from scratch.",
                             Title = "Introduction to C#"
                         },
                         new
                         {
                             Id = 2,
-                            CreatedAt = new DateTime(2025, 11, 17, 19, 57, 6, 271, DateTimeKind.Utc).AddTicks(7249),
+                            CreatedAt = new DateTime(2025, 12, 13, 17, 55, 44, 628, DateTimeKind.Utc).AddTicks(1181),
                             Description = "Build your first web apps using ASP.NET Core MVC and Razor Pages.",
                             Title = "ASP.NET Core for Beginners"
                         },
                         new
                         {
                             Id = 3,
-                            CreatedAt = new DateTime(2025, 11, 20, 19, 57, 6, 271, DateTimeKind.Utc).AddTicks(7250),
+                            CreatedAt = new DateTime(2025, 12, 16, 17, 55, 44, 628, DateTimeKind.Utc).AddTicks(1183),
                             Description = "Master EF Core with hands-on examples and database modeling techniques.",
                             Title = "Entity Framework Core Deep Dive"
                         },
                         new
                         {
                             Id = 4,
-                            CreatedAt = new DateTime(2025, 11, 22, 19, 57, 6, 271, DateTimeKind.Utc).AddTicks(7252),
+                            CreatedAt = new DateTime(2025, 12, 18, 17, 55, 44, 628, DateTimeKind.Utc).AddTicks(1184),
                             Description = "Understand HTML structure, CSS styling, and responsive design principles.",
                             Title = "Frontend Basics: HTML & CSS"
                         },
                         new
                         {
                             Id = 5,
-                            CreatedAt = new DateTime(2025, 11, 24, 19, 57, 6, 271, DateTimeKind.Utc).AddTicks(7253),
+                            CreatedAt = new DateTime(2025, 12, 20, 17, 55, 44, 628, DateTimeKind.Utc).AddTicks(1185),
                             Description = "Learn modern JavaScript features and DOM manipulation.",
                             Title = "JavaScript Essentials"
                         });
@@ -165,8 +165,14 @@ namespace CourseHub.Migrations
                     b.Property<int>("CourseId")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime>("EnrolledOn")
                         .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsCompleted")
+                        .HasColumnType("bit");
 
                     b.HasKey("StudentId", "CourseId");
 

@@ -135,4 +135,22 @@ public class CourseService : ICourseService
         await _context.SaveChangesAsync();
         return true;
     }
+
+    public async Task<bool> MarkCourseCompletedAsync(string userId, int courseId)
+    {
+        var enrollment = await _context.Enrollments
+            .FirstOrDefaultAsync(e =>
+                e.StudentId == userId &&
+                e.CourseId == courseId);
+
+        if (enrollment == null || enrollment.IsCompleted)
+            return false;
+
+        enrollment.IsCompleted = true;
+        enrollment.CompletedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+        return true;
+    }
+
 }

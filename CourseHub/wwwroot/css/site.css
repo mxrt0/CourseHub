@@ -258,7 +258,7 @@ h2.mb-4 {
 
 
 .course-card {
-    background: linear-gradient(135deg, #ffffff 0%, #f0f4f8 100%); 
+    background: linear-gradient(135deg, #ffffff 0%, #f0f4f8 100%);
     padding: 12px;
     border-radius: 12px;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
@@ -267,14 +267,25 @@ h2.mb-4 {
     flex-direction: column;
     justify-content: space-between;
     gap: 10px;
-    margin: 15px; 
+    margin: 15px;
     max-width: 400px;
     min-height: 180px;
-    align-items: center;
+    align-items: center;    
 }
 .course-content {
     text-align: center;
 }
+.course-card,
+.course-content {
+    min-width: 0;
+}
+
+    .course-content p,
+    .course-content h3 {
+        white-space: normal;
+        overflow-wrap: break-word;
+        word-break: break-word;
+    }
 
 
     .course-card:hover {
@@ -499,29 +510,6 @@ h2.mb-4 {
 
 .only-enrolled-input {
     display: none; /* hide default checkbox */
-}
-
-.only-enrolled-label {
-    display: inline-block;
-    padding: 6px 12px;
-    background: #e0e0e0; /* light gray base */
-    color: #555;
-    font-weight: 600;
-    font-size: 0.85rem;
-    border-radius: 9999px; /* pill shape */
-    cursor: pointer;
-    user-select: none;
-    transition: all 0.2s ease-in-out;
-}
-
-    .only-enrolled-label:hover {
-        transform: scale(1.06);
-    }
-    /* Checked state */
-.only-enrolled-input:checked + .only-enrolled-label {
-    background: linear-gradient(90deg, #26c6da, #00acc1); /* bright turquoise gradient */
-    color: #fff;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.15);
 }
 
 .create-course-hero-btn {
@@ -844,3 +832,7 @@ h2.mb-4 {
     border-top: none;
 }
 
+.delete-btn { 
+    font-weight: 500;
+    border-radius: 18px;
+}

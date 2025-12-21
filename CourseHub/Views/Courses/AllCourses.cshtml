@@ -114,7 +114,7 @@ else
                 <div class="p-4 course-card">
                     <div class="course-content">
                         <h3 class="text-xl font-bold mb-2">@course.Title</h3>
-                        <p class="text-gray-600 mb-2">@course.Description</p>                    
+                        <p class="mb-2">@course.Description</p>                    
                         @if (course.Instructor is not null && !Model.ShowOnlyMyCreated)
                         {
                             <p class="course-meta text-sm text-gray-500 mb-1">Instructor: @course.Instructor?.DisplayName</p>
@@ -148,9 +148,10 @@ else
 
                         @if (Model.ShowOnlyMyCreated)
                         {
-                            <a class="btn btn-secondary" asp-controller="Courses" asp-action="Edit" asp-route-id="@course.Id">Edit</a>
+                            <a class="btn btn-secondary" asp-controller="Courses" 
+                            asp-action="Edit" asp-route-id="@course.Id">Edit</a>
                             <button type="button"
-                                    class="btn btn-sm btn-danger"
+                                    class="btn btn-danger"
                                     data-bs-toggle="modal"
                                     data-bs-target="#deleteCourseModal-@course.Id">
                                 Delete
@@ -269,7 +270,7 @@ else
 }
 else
 {
-    <p class="text-center text-gray-500">No courses match the criteria.</p>
+    <p class="text-center text-gray-500">No courses found.</p>
 }
 
 <script>

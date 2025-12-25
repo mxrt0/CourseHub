@@ -18,73 +18,85 @@ namespace CourseHub.Controllers
             _userService = userService;
         }
 
-        public async Task<IActionResult> AllCourses(string search, string instructorName, bool onlyEnrolled, string sort = "newest", bool myCreated = false, bool myEnrolled = false, bool showCompletedOnly = false)
+        public async Task<IActionResult> AllCourses(string search, string instructorName, bool onlyEnrolled, string sort = "newest", bool myCreated = false, bool myEnrolled = false, bool showInProgressOnly = false)
         {
-            IEnumerable<Course> courses = await _courseService.GetAllCoursesAsync(includeEnrollments: true);
-            string? userId = _userService.GetUserIdByClaimsPrincipal(User);
-            var instructors = await _userService.GetUsersInRoleAsync("Instructor");
-            if (!myCreated && !myEnrolled)
+            try
             {
-                if (await _userService.IsInRoleAsync(userId, "Instructor"))
+                IEnumerable<Course> courses = await _courseService.GetAllCoursesAsync(includeEnrollments: true);
+                string? userId = _userService.GetUserIdByClaimsPrincipal(User);
+                var instructors = await _userService.GetUsersInRoleAsync("Instructor");
+                if (!myCreated && !myEnrolled)
                 {
-                    courses = courses.Where(c => c.InstructorId != userId);
-                    instructors = instructors.Where(i => i.Id != userId);
-                }
-            }
-            if (!string.IsNullOrWhiteSpace(search))
-            {
-                courses = courses.Where(c => c.Description.Contains(search, StringComparison.OrdinalIgnoreCase)
-                                            || c.Title.Contains(search, StringComparison.OrdinalIgnoreCase));
-            }
-
-            if (!string.IsNullOrEmpty(sort))
-            {
-                courses = sort switch
-                {
-                    "newest" => courses.OrderByDescending(c => c.CreatedAt).ToList(),
-                    "oldest" => courses.OrderBy(c => c.CreatedAt).ToList(),
-                    "recent" => courses = courses.OrderBy(c =>
+                    if (await _userService.IsInRoleAsync(userId, "Instructor"))
                     {
-                        var val = c.Enrollments.Select(e => e.CompletedAt).FirstOrDefault();
-                        return val == null;
-                    })
-                    .ThenByDescending(c => c.Enrollments.Select(e => e.CompletedAt).FirstOrDefault()),
-                    _ => courses
+                        courses = courses.Where(c => c.InstructorId != userId);
+                        instructors = instructors.Where(i => i.Id != userId);
+                    }
+                }
+                if (!string.IsNullOrWhiteSpace(search))
+                {
+                    courses = courses.Where(c => c.Description.Contains(search, StringComparison.OrdinalIgnoreCase)
+                                                || c.Title.Contains(search, StringComparison.OrdinalIgnoreCase));
+                }
+
+                if (!string.IsNullOrEmpty(sort))
+                {
+                    courses = sort switch
+                    {
+                        "newest" => courses.OrderByDescending(c => c.CreatedAt).ToList(),
+                        "oldest" => courses.OrderBy(c => c.CreatedAt).ToList(),
+                        "recent" => courses = courses.OrderBy(c =>
+                        {
+                            var val = c.Enrollments.Select(e => e.CompletedAt).FirstOrDefault();
+                            return val == null;
+                        })
+                        .ThenByDescending(c => c.Enrollments.Select(e => e.CompletedAt).FirstOrDefault()),
+                        _ => courses
+                    };
+                }
+
+                if (myCreated && userId is not null)
+                {
+                    courses = courses.Where(c => c.InstructorId == userId);
+                }
+
+                if (myEnrolled && userId is not null)
+                {
+                    var enrolled = await _courseService.GetCoursesByStudentAsync(userId);
+                    courses = courses.Intersect(enrolled);
+                    if (showInProgressOnly)
+                        courses = courses.Where(c => c.Enrollments.Any(e => e.CompletedAt == null && e.StudentId == User.FindFirstValue(ClaimTypes.NameIdentifier)));
+                }
+                if (!string.IsNullOrWhiteSpace(instructorName) && !myCreated)
+                {
+                    courses = courses.Where(c => c.Instructor is not null && c.Instructor.DisplayName == instructorName);
+                }
+
+                var model = new AllCoursesViewModel
+                {
+                    Courses = onlyEnrolled ? courses.Where(c => c.Enrollments.Any(e => e.StudentId == _userService.GetUserIdByClaimsPrincipal(User))).ToList()
+                                            : courses.ToList(),
+                    Instructors = instructors.ToList(),
+                    SearchQuery = search,
+                    SelectedInstructorId = (await _userService.GetUsersInRoleAsync("Instructor"))?
+                                            .FirstOrDefault(u => u.DisplayName == instructorName)?
+                                            .Id ?? "N/A",
+                    ShowOnlyMyCreated = myCreated,
+                    ShowOnlyMyEnrolled = myEnrolled,
+                    Sort = sort,
+                    ShowInProgressOnly = showInProgressOnly,
                 };
+                return View(model);
             }
-
-            if (myCreated && userId is not null)
+            catch (Exception ex)
             {
-                courses = courses.Where(c => c.InstructorId == userId);
+                var vm = new ErrorViewModel
+                {
+                    Title = "Retrieving Courses Failed",
+                    Message = ex.Message
+                };
+                return View("~/Views/Shared/Error.cshtml", vm);
             }
-
-            if (myEnrolled && userId is not null)
-            {
-                var enrolled = await _courseService.GetCoursesByStudentAsync(userId);
-                courses = courses.Intersect(enrolled);
-                if (showCompletedOnly)
-                    courses = courses.Where(c => c.Enrollments.Any(e => e.CompletedAt != null && e.StudentId == User.FindFirstValue(ClaimTypes.NameIdentifier)));
-            }
-            if (!string.IsNullOrWhiteSpace(instructorName) && !myCreated)
-            {
-                courses = courses.Where(c => c.Instructor is not null && c.Instructor.DisplayName == instructorName);
-            }
-
-            var model = new AllCoursesViewModel
-            {
-                Courses = onlyEnrolled ? courses.Where(c => c.Enrollments.Any(e => e.StudentId == _userService.GetUserIdByClaimsPrincipal(User))).ToList()
-                                        : courses.ToList(),
-                Instructors = instructors.ToList(),
-                SearchQuery = search,
-                SelectedInstructorId = (await _userService.GetUsersInRoleAsync("Instructor"))?
-                                        .FirstOrDefault(u => u.DisplayName == instructorName)?
-                                        .Id ?? "N/A",
-                ShowOnlyMyCreated = myCreated,
-                ShowOnlyMyEnrolled = myEnrolled,
-                Sort = sort,
-                ShowCompleted = showCompletedOnly
-            };
-            return View(model);
         }
 
         [HttpGet]
@@ -98,38 +110,62 @@ namespace CourseHub.Controllers
         [Authorize(Roles = "Instructor")]
         public async Task<IActionResult> Create(CreateCourseViewModel model)
         {
-            if (!ModelState.IsValid) return View(model);
+            try
+            {
+                if (!ModelState.IsValid) return View(model);
 
-            var instructorId = _userService.GetUserIdByClaimsPrincipal(User);
+                var instructorId = _userService.GetUserIdByClaimsPrincipal(User);
 
-            await _courseService.AddCourseAsync(model.Title, model.Description, instructorId!);
+                await _courseService.AddCourseAsync(model.Title, model.Description, instructorId!);
 
-            TempData["SuccessMessage"] = Messages.SuccessfullyCreatedCourseMessage;
-            return RedirectToAction("Index", "Home");
+                TempData["SuccessMessage"] = Messages.SuccessfullyCreatedCourseMessage;
+                return RedirectToAction("Index", "Home");
+            }
+            catch (Exception ex)
+            {
+                var vm = new ErrorViewModel
+                {
+                    Title = "Creation Failed",
+                    Message = ex.Message
+                };
+                return View("~/Views/Shared/Error.cshtml", vm);
+            }
         }
 
         [Authorize]
         [HttpGet]
         public async Task<IActionResult> Enroll(int id)
         {
-            var course = await _courseService.GetCourseByIdAsync(id);
-            if (course == null)
-                return NotFound();
-
-            string? userId = _userService.GetUserIdByClaimsPrincipal(User);
-            if (userId is null)
+            try
             {
-                return RedirectToPage("/Identity/Account/Login",
-                        new { returnUrl = Url.Action("Enroll", "Courses", new { id }) });
-            }
+                var course = await _courseService.GetCourseByIdAsync(id);
+                if (course == null)
+                    return NotFound();
 
-            if (await _courseService.IsUserEnrolledAsync(userId, course.Id))
+                string? userId = _userService.GetUserIdByClaimsPrincipal(User);
+                if (userId is null)
+                {
+                    return RedirectToPage("/Identity/Account/Login",
+                            new { returnUrl = Url.Action("Enroll", "Courses", new { id }) });
+                }
+
+                if (await _courseService.IsUserEnrolledAsync(userId, course.Id))
+                {
+                    TempData["InfoMessage"] = "You have already enrolled for this course!";
+                    return RedirectToAction(nameof(AllCourses));
+                }
+
+                return View("RequestEnroll", course);
+            }
+            catch (Exception ex)
             {
-                TempData["InfoMessage"] = "You have already enrolled for this course!";
-                return RedirectToAction(nameof(AllCourses));
+                var vm = new ErrorViewModel
+                {
+                    Title = "/GET Enroll Failed",
+                    Message = ex.Message
+                };
+                return View("~/Views/Shared/Error.cshtml", vm);
             }
-
-            return View("RequestEnroll", course);
         }
 
         [HttpPost]
@@ -178,91 +214,163 @@ namespace CourseHub.Controllers
         }
         public async Task<IActionResult> Enrolled(int id)
         {
-            var course = await _courseService.GetCourseByIdAsync(id);
-            if (course is null)
+            try
             {
-                return NotFound();
+                var course = await _courseService.GetCourseByIdAsync(id);
+                if (course is null)
+                {
+                    return NotFound();
+                }
+                return View(course);
             }
-            return View(course);
+            catch (Exception ex)
+            {
+                var vm = new ErrorViewModel
+                {
+                    Title = "Displaying Enrolled Page Failed",
+                    Message = ex.Message
+                };
+                return View("~/Views/Shared/Error.cshtml", vm);
+            }
         }
 
         [HttpGet]
         [Authorize(Roles = "Instructor")]
         public async Task<IActionResult> Edit(int id)
         {
-            var course = await _courseService.GetCourseByIdAsync(id);
-            if (course is null)
+            try
             {
-                return NotFound();
+                var course = await _courseService.GetCourseByIdAsync(id);
+                if (course is null)
+                {
+                    return NotFound();
+                }
+                if (course.InstructorId != _userService.GetUserIdByClaimsPrincipal(User))
+                {
+                    return Unauthorized();
+                }
+                return View(course);
             }
-            if (course.InstructorId != _userService.GetUserIdByClaimsPrincipal(User))
+            catch (Exception ex)
             {
-                return Unauthorized();
+                var vm = new ErrorViewModel
+                {
+                    Title = "Edit Failed",
+                    Message = ex.Message
+                };
+                return View("~/Views/Shared/Error.cshtml", vm);
             }
-            return View(course);
         }
         [HttpPost]
         [Authorize(Roles = "Instructor")]
         [ActionName("Edit")]
         public async Task<IActionResult> EditConfirmed(int id, Course newCourse)
         {
-            var course = await _courseService.GetCourseByIdAsync(id);
-            if (!ModelState.IsValid)
+            try
             {
-                return View(course);
+                var course = await _courseService.GetCourseByIdAsync(id);
+                if (!ModelState.IsValid)
+                {
+                    return View(course);
+                }
+                if (course is null)
+                {
+                    return NotFound();
+                }
+                if (course.InstructorId != _userService.GetUserIdByClaimsPrincipal(User))
+                {
+                    return Unauthorized();
+                }
+                await _courseService.EditCourseAsync(id, newCourse.Title, newCourse.Description);
+                TempData["InfoMessage"] = "Course edited successfully!";
+                return RedirectToAction(nameof(AllCourses), new { myCreated = true });
             }
-            if (course is null)
+            catch (Exception ex)
             {
-                return NotFound();
+                var vm = new ErrorViewModel
+                {
+                    Title = "Edit Failed",
+                    Message = ex.Message
+                };
+                return View("~/Views/Shared/Error.cshtml", vm);
             }
-            if (course.InstructorId != _userService.GetUserIdByClaimsPrincipal(User))
-            {
-                return Unauthorized();
-            }
-            await _courseService.EditCourseAsync(id, newCourse.Title, newCourse.Description);
-            TempData["InfoMessage"] = "Course edited successfully!";
-            return RedirectToAction(nameof(AllCourses), new { myCreated = true });
         }
 
         [Authorize]
         [HttpPost]
         public async Task<IActionResult> Unenroll(int id)
         {
-            var userId = _userService.GetUserIdByClaimsPrincipal(User)!;
-
-            if (!await _courseService.IsUserEnrolledAsync(userId, id))
+            try
             {
-                TempData["InfoMessage"] = "You have already unenrolled from this course!";
+                var userId = _userService.GetUserIdByClaimsPrincipal(User)!;
+
+                if (!await _courseService.IsUserEnrolledAsync(userId, id))
+                {
+                    TempData["InfoMessage"] = "You have already unenrolled from this course!";
+                    return RedirectToAction(nameof(AllCourses), new { myEnrolled = true });
+                }
+
+                await _courseService.UnenrollStudentAsync(userId, id);
+                TempData["InfoMessage"] = "You have successfully unenrolled.";
                 return RedirectToAction(nameof(AllCourses), new { myEnrolled = true });
             }
-
-            await _courseService.UnenrollStudentAsync(userId, id);
-            TempData["InfoMessage"] = "You have successfully unenrolled.";
-            return RedirectToAction(nameof(AllCourses), new { myEnrolled = true });
+            catch (Exception ex)
+            {
+                var vm = new ErrorViewModel
+                {
+                    Title = "Deletion Failed",
+                    Message = ex.Message
+                };
+                return View("~/Views/Shared/Error.cshtml", vm);
+            }
         }
 
         [HttpPost]
         [Authorize(Roles = "Instructor")]
         public async Task<IActionResult> Delete(int id)
         {
-            await _courseService.DeleteCourseAsync(id);
-            TempData["InfoMessage"] = "Course deleted successfully!";
-            return RedirectToAction(nameof(AllCourses), new { myCreated = true });
+            try
+            {
+                await _courseService.DeleteCourseAsync(id);
+                TempData["InfoMessage"] = "Course deleted successfully!";
+                return RedirectToAction(nameof(AllCourses), new { myCreated = true });
+            }
+            catch (Exception ex)
+            {
+                var vm = new ErrorViewModel
+                {
+                    Title = "Deletion Failed",
+                    Message = ex.Message
+                };
+                return View("~/Views/Shared/Error.cshtml", vm);
+            }
         }
 
         [Authorize]
         [HttpPost]
         public async Task<IActionResult> MarkCompleted(int id)
         {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+            try
+            {
+                var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
-            var success = await _courseService.MarkCourseCompletedAsync(userId, id);
+                var success = await _courseService.MarkCourseCompletedAsync(userId, id);
 
-            if (!success)
-                return BadRequest();
+                if (!success)
+                    return BadRequest();
 
-            TempData["InfoMessage"] = "Course completed!";
-            return RedirectToAction(nameof(AllCourses), new { myEnrolled = true });
+                TempData["InfoMessage"] = "Course completed!";
+                return RedirectToAction(nameof(AllCourses), new { myEnrolled = true });
+            }
+            catch (Exception ex)
+            {
+                var vm = new ErrorViewModel
+                {
+                    Title = "Marking as Completed Failed",
+                    Message = ex.Message
+                };
+                return View("~/Views/Shared/Error.cshtml", vm);
+            }
         }
 
     }

@@ -74,7 +74,7 @@ else
       
         @if (!Model.ShowOnlyMyEnrolled && !Model.ShowOnlyMyCreated)
         {
-            <select name="instructorName" class="filter-select">
+            <select name="instructorName" class="filter-select" onchange="this.form.submit()">
                 <option value="">All Instructors</option>
                 @foreach (var instructor in Model.Instructors)
                 {
@@ -85,21 +85,22 @@ else
                 }
             </select>
         }
-        <div class="form-check">
-            <input class="form-check-input" type="checkbox"
-                   id="completedFilter"
-                   name="showCompletedOnly"
-                   value="true"
-                   onchange="this.form.submit()"
-                   @(Model.ShowCompleted ? "checked" : "")>
-            <label class="form-check-label" for="completedFilter">
-                Completed Only
-            </label>
-        </div>
-        <button type="submit" class="filter-btn">
-            Apply
-        </button>
 
+        @if (Model.ShowOnlyMyEnrolled)
+        {
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox"
+                       id="inProgressFilter"
+                       name="showInProgressOnly"
+                       value="true"
+                       onchange="this.form.submit()"
+                       @(Model.ShowInProgressOnly ? "checked" : "")>
+                <label class="form-check-label" for="inProgressFilter">
+                    In-Progress Only
+                </label>
+            </div>
+        }
+            
         @if (Model.ShowOnlyMyCreated)
         {
             <input type="hidden" name="myCreated" value="true" />
@@ -312,7 +313,7 @@ else
 }
 else
 {
-    <p class="text-center text-gray-500">No courses found.</p>
+    <p class="text-center text-gray-500 mt-3">No courses found.</p>
 }
 
 <script>
@@ -323,5 +324,30 @@ else
             setTimeout(() => alertMessage.style.display = 'none', 400);
         }, 2800);
     }
+
+        document.addEventListener('DOMContentLoaded', () => {
+        const searchBar = document.querySelector('.filter-input');
+        const params = new URLSearchParams(window.location.search);
+        if (searchBar && params.has('search') && params.get('search') !== '') {
+            searchBar.focus();
+            searchBar.setSelectionRange(
+            searchBar.value.length,
+            searchBar.value.length
+         );
+        }
+        const filterForm = document.querySelector('.filter-form');
+
+        if (!searchBar || !filterForm) return;
+
+        let debounceTimeout;
+
+        searchBar.addEventListener('input', () => {
+            clearTimeout(debounceTimeout);
+            debounceTimeout = setTimeout(() => {
+                filterForm.submit();
+            }, 350);
+        });
+    });
+
 </script>
 

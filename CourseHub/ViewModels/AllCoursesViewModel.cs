@@ -12,6 +12,6 @@ public class AllCoursesViewModel
     public bool ShowOnlyMyCreated { get; set; }
     public bool ShowOnlyMyEnrolled { get; set; }
     public string? Sort { get; set; }
-    public bool ShowCompleted { get; set; }
+    public bool ShowInProgressOnly { get; set; }
 
 }

@@ -151,7 +151,7 @@ namespace CourseHub.Controllers
 
                 if (await _courseService.IsUserEnrolledAsync(userId, course.Id))
                 {
-                    TempData["InfoMessage"] = "You have already enrolled for this course!";
+                    TempData["InfoMessage"] = Messages.AlreadyEnrolledMessage;
                     return RedirectToAction(nameof(AllCourses));
                 }
 
@@ -192,7 +192,7 @@ namespace CourseHub.Controllers
                 {
                     if (await _courseService.IsUserEnrolledAsync(userId, course.Id))
                     {
-                        TempData["InfoMessage"] = "You have already enrolled in this course!";
+                        TempData["InfoMessage"] = Messages.AlreadyEnrolledMessage;
                         return RedirectToAction(nameof(AllCourses));
                     }
                     else
@@ -282,7 +282,7 @@ namespace CourseHub.Controllers
                     return Unauthorized();
                 }
                 await _courseService.EditCourseAsync(id, newCourse.Title, newCourse.Description);
-                TempData["InfoMessage"] = "Course edited successfully!";
+                TempData["InfoMessage"] = Messages.SuccessfullyEditedCourseMessage;
                 return RedirectToAction(nameof(AllCourses), new { myCreated = true });
             }
             catch (Exception ex)
@@ -306,19 +306,19 @@ namespace CourseHub.Controllers
 
                 if (!await _courseService.IsUserEnrolledAsync(userId, id))
                 {
-                    TempData["InfoMessage"] = "You have already unenrolled from this course!";
+                    TempData["InfoMessage"] = Messages.AlreadyUnenrolledMessage;
                     return RedirectToAction(nameof(AllCourses), new { myEnrolled = true });
                 }
 
                 await _courseService.UnenrollStudentAsync(userId, id);
-                TempData["InfoMessage"] = "You have successfully unenrolled.";
+                TempData["InfoMessage"] = Messages.SuccessfullyUnenrolledMessage;
                 return RedirectToAction(nameof(AllCourses), new { myEnrolled = true });
             }
             catch (Exception ex)
             {
                 var vm = new ErrorViewModel
                 {
-                    Title = "Deletion Failed",
+                    Title = "Unenrollment Failed",
                     Message = ex.Message
                 };
                 return View("~/Views/Shared/Error.cshtml", vm);
@@ -332,7 +332,7 @@ namespace CourseHub.Controllers
             try
             {
                 await _courseService.DeleteCourseAsync(id);
-                TempData["InfoMessage"] = "Course deleted successfully!";
+                TempData["InfoMessage"] = Messages.SuccessfullyDeletedCourseMessage;
                 return RedirectToAction(nameof(AllCourses), new { myCreated = true });
             }
             catch (Exception ex)
@@ -359,7 +359,7 @@ namespace CourseHub.Controllers
                 if (!success)
                     return BadRequest();
 
-                TempData["InfoMessage"] = "Course completed!";
+                TempData["InfoMessage"] = Messages.CourseCompletedMessage;
                 return RedirectToAction(nameof(AllCourses), new { myEnrolled = true });
             }
             catch (Exception ex)

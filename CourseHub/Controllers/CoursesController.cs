@@ -331,6 +331,15 @@ namespace CourseHub.Controllers
         {
             try
             {
+                var course = await _courseService.GetCourseByIdAsync(id);
+                if (course is null)
+                {
+                    return NotFound();
+                }
+                if (course.InstructorId != _userService.GetUserIdByClaimsPrincipal(User))
+                {
+                    return Unauthorized();
+                }
                 await _courseService.DeleteCourseAsync(id);
                 TempData["InfoMessage"] = Messages.SuccessfullyDeletedCourseMessage;
                 return RedirectToAction(nameof(AllCourses), new { myCreated = true });
